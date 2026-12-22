@@ -40,9 +40,9 @@ export function SourcesPage() {
         title="Sources"
         sub={
           <>
-            The playlists, albums, and stations that your players can see. Press Play to try one. To
-            make it a scene, press Copy scene, paste it under <code>scenes:</code> in the config,
-            and restart Valence.
+            The playlists, recently added albums, and stations that your players can see. Press Play
+            to try one. To make it a scene, press Copy scene, paste it under <code>scenes:</code> in
+            the config, and restart Valence.
           </>
         }
       />
@@ -177,8 +177,6 @@ interface SourceRowProps {
 
 function SourceRow({ source, group, sceneName }: SourceRowProps) {
   const [failure, setFailure] = useState('');
-  // The start of the line is what a narrow list shows. The artist tells two albums apart.
-  const isAlbum = source.kind === 'album';
   return (
     <li className="source-row">
       <Art src={source.image} kind={source.kind} size="md" />
@@ -192,9 +190,8 @@ function SourceRow({ source, group, sceneName }: SourceRowProps) {
           ) : null}
         </span>
         <span className="card-meta">
-          {isAlbum && source.subtitle ? `${source.subtitle} · ` : ''}
-          {sectionLabel(source.category)} · <code>{source.id}</code>
-          {!isAlbum && source.subtitle ? ` · ${source.subtitle}` : ''}
+          {source.subtitle ? `${source.subtitle} · ` : ''}
+          <code>{source.id}</code>
         </span>
         {failure ? (
           <span className="source-failure" role="alert">

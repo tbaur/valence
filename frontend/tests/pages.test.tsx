@@ -879,24 +879,24 @@ describe('What else a page can say', () => {
     expect(await screen.findByText(/^Not in Apple Music radio · plays in/)).toBeInTheDocument();
   });
 
-  it('starts an album with its artist and ends a playlist with its description', async () => {
+  it('shows the text that Apple Music has for a source, and its id', async () => {
     const described: Source = { ...PLAYLIST, subtitle: 'For a quiet evening' };
+    const plain: Source = { ...PLAYLIST, id: 'p.BBBBBBBBBB2', name: 'My Own List' };
     const album: Source = {
       ...PLAYLIST,
       kind: 'album',
       id: 'l.0000001',
       name: 'Album One',
       subtitle: 'Artist A',
-      category: 'recently-added',
     };
-    stubFetch({ ...ROUTES, '/v1/sources': { ...SOURCES, sources: [described, album] } });
+    stubFetch({ ...ROUTES, '/v1/sources': { ...SOURCES, sources: [described, album, plain] } });
     renderAt('/sources');
     const row = (await screen.findByText('Album One')).closest('li');
-    expect(row).toHaveTextContent('Artist A · Recently Added · l.0000001');
+    expect(row).toHaveTextContent(/^Album OneArtist A · l.0000001/);
     const playlist = screen.getByText('Playlist A').closest('li');
-    expect(playlist).toHaveTextContent(
-      /^Playlist ASceneyour library · p.AAAAAAAAAA1 · For a quiet evening/,
-    );
+    expect(playlist).toHaveTextContent(/^Playlist ASceneFor a quiet evening · p.AAAAAAAAAA1/);
+    const own = screen.getByText('My Own List').closest('li');
+    expect(own).toHaveTextContent(/^My Own Listp.BBBBBBBBBB2/);
   });
 
   it('shows only music that plays, also when it has no title', async () => {

@@ -77,7 +77,6 @@ const isSource = withFields<SourceList['sources'][number]>({
   id: 'string',
   name: 'string',
   subtitle: 'string',
-  category: 'string',
 });
 const isAction = withFields<Action>({ id: 'string', name: 'string', do: 'string' });
 const isConfigGroup = withFields<Config['groups'][number]>({
