@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from collections.abc import Awaitable, Callable
 
 from app.bluos.client import BluOSClient, PlayerError
 from app.discovery.directory import RoomDirectory
@@ -13,7 +14,18 @@ from app.play.runs import Run
 
 logger = logging.getLogger(__name__)
 
-_JOIN_POLL_SECONDS = 0.5
+_POLL_SECONDS = 0.5
+
+
+async def poll_until(is_done: Callable[[], Awaitable[bool]], seconds: float) -> float | None:
+    """How long it took until ``is_done``, or None when ``seconds`` were not enough."""
+    loop = asyncio.get_running_loop()
+    started = loop.time()
+    while not await is_done():
+        if loop.time() >= started + seconds:
+            return None
+        await asyncio.sleep(_POLL_SECONDS)
+    return loop.time() - started
 
 
 class GroupApplier:
@@ -72,7 +84,7 @@ class GroupApplier:
                 failure = exc.reason
             if wanted <= joined or loop.time() >= deadline:
                 break
-            await asyncio.sleep(_JOIN_POLL_SECONDS)
+            await asyncio.sleep(_POLL_SECONDS)
         if failure and not wanted <= joined:
             run.step(f"Could not confirm the group: {failure}")
         return joined
@@ -89,14 +101,7 @@ class GroupApplier:
     async def seconds_until_free(self, follower: Endpoint) -> float | None:
         """How long the room took to leave its group, or None when it did not. RemoveSlave
         answers before the room has left."""
-        loop = asyncio.get_running_loop()
-        started = loop.time()
-        while True:
-            if await self._is_free(follower):
-                return loop.time() - started
-            if loop.time() >= started + self._join_seconds:
-                return None
-            await asyncio.sleep(_JOIN_POLL_SECONDS)
+        return await poll_until(lambda: self._is_free(follower), self._join_seconds)
 
     async def _is_free(self, follower: Endpoint) -> bool:
         try:
