@@ -88,7 +88,7 @@ const SECTIONS: Record<string, string> = {
   'recently-added': 'Recently Added',
 };
 
-/** Where Apple Music lists a source, in words. */
+/** An Apple Music list in words, for a message about it. */
 export function sectionLabel(category: string): string {
   return SECTIONS[category] ?? category.replace(/-/g, ' ');
 }

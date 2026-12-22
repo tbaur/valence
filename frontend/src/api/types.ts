@@ -82,12 +82,13 @@ export interface RoomList {
   rooms: Room[];
 }
 
+/** The API also has the Apple Music list that the source is in. */
 export interface Source {
   kind: SourceKind;
   id: string;
   name: string;
+  /** What Apple Music says about it: a description, an artist, or "Live Station". */
   subtitle: string;
-  category: string;
   image: string;
 }
 

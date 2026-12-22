@@ -91,7 +91,6 @@ export const PLAYLIST: Source = {
   id: 'p.AAAAAAAAAA1',
   name: 'Playlist A',
   subtitle: '',
-  category: 'library',
   image: '',
 };
 
@@ -103,7 +102,6 @@ export const SOURCES: SourceList = {
       id: 'l.0000001',
       name: 'Album One',
       subtitle: 'Artist A',
-      category: 'recently-added',
       image: '',
     },
     {
@@ -111,7 +109,6 @@ export const SOURCES: SourceList = {
       id: 'ra.1000000001',
       name: 'Station One',
       subtitle: '',
-      category: 'featured',
       image: '',
     },
   ],
