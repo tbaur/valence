@@ -11,6 +11,8 @@
 
 Play Apple Music on a group of BluOS players with one tap on your iPhone.
 
+**Why Valence?** You can build this with Shortcuts alone, but it's painful. Each Shortcut has to call every player, group the rooms, start the right music, and cope with a player that's off. That takes dozens of steps, and you do it again for every playlist. With Valence, your Shortcut calls one link.
+
 You describe a scene in a config file: which rooms, and which playlist, album, or station. A room is a player, under the name that it has in the BluOS app. Each scene gets a link, and an Apple Shortcut calls that link. When you run the Shortcut, Valence groups the rooms and starts the music. You can run it from the Home Screen, with Siri, or from an NFC tag. These documents call each run a tap, however you start it.
 
 ![The Valence web UI for a group: what is playing, which player is the primary, which players follow it, and the scenes for that group](docs/images/group.png)
