@@ -1,3 +1,8 @@
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 """Runtime state that survives a restart: the known rooms, the added rooms, the taps that
 Activity shows, and the form of a link that plays an album.
 

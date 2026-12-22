@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 tbaur
+ *
+ * Licensed under the Apache License, Version 2.0
+ * See LICENSE file for full license text
+ */
+
 import { Link, Navigate, useParams } from 'react-router';
 import { api } from '@/api/client';
 import type { Action, GroupReport, MemberReport, NowPlaying, Room, Scene } from '@/api/types';

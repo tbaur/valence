@@ -1,3 +1,8 @@
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 """A record of each tap. The last 25 stay in the state file. The log has the rest."""
 
 from __future__ import annotations

@@ -1,3 +1,8 @@
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 """FastAPI app: the API under /v1 and the built web UI at /."""
 
 from __future__ import annotations

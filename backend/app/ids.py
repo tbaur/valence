@@ -1,3 +1,8 @@
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 """Random ids for scenes and actions. An id goes in a shortcut URL and never changes."""
 
 from __future__ import annotations

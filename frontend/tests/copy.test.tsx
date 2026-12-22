@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 tbaur
+ *
+ * Licensed under the Apache License, Version 2.0
+ * See LICENSE file for full license text
+ */
+
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { CopyButton } from '@/components/CopyButton';
 import { LinkNote } from '@/components/LinkNote';

@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 tbaur
+ *
+ * Licensed under the Apache License, Version 2.0
+ * See LICENSE file for full license text
+ */
+
 import type { Action, Config, ConfigGroup, ConfigScene } from '@/api/types';
 
 const PLAIN_SCALAR = /^[A-Za-z0-9][A-Za-z0-9 ._'-]*$/;

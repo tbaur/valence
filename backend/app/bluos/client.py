@@ -1,3 +1,8 @@
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 """Async HTTP calls to BluOS players.
 
 Every call has a time limit and a size cap, and only goes to a home network address. A

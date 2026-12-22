@@ -1,4 +1,9 @@
 /**
+ * Copyright (c) 2026 tbaur
+ *
+ * Licensed under the Apache License, Version 2.0
+ * See LICENSE file for full license text
+ *
  * Carries what the page has read across a reload, so the first frame of the new page is the
  * page as it was, not an empty one that fills in.
  *

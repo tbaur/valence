@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 tbaur
+ *
+ * Licensed under the Apache License, Version 2.0
+ * See LICENSE file for full license text
+ */
+
 import { CopyButton } from '@/components/CopyButton';
 import { PageHead, Section } from '@/components/Layout';
 import { PageState } from '@/components/PageState';

@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 tbaur
+ *
+ * Licensed under the Apache License, Version 2.0
+ * See LICENSE file for full license text
+ */
+
 /** Must match ID_ALPHABET and ID_LENGTH in backend/app/ids.py. No 0, 1, l, or o. */
 export const ID_ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';
 export const ID_LENGTH = 8;

@@ -1,4 +1,11 @@
 /**
+ * Copyright (c) 2026 tbaur
+ *
+ * Licensed under the Apache License, Version 2.0
+ * See LICENSE file for full license text
+ */
+
+/**
  * Copy text during a click. Browsers offer the clipboard only over https and on this computer,
  * so a page opened on a plain http address uses the older copy command.
  */

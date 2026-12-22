@@ -1,4 +1,9 @@
 #!/bin/sh
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+#
 # The `valence` command. `make install` copies it to backend/.venv/bin/valence.
 #
 # It runs Valence from this checkout and keeps the folder it is called from, so a relative
