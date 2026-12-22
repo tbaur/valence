@@ -2,7 +2,7 @@
 # in requirements.in, and the exact versions that `make install` uses are in requirements.txt.
 [project]
 name = "valence"
-version = "2.0.1"
+version = "2.0.2"
 description = "One-tap Apple Shortcuts scenes for BluOS players"
 readme = "../README.md"
 requires-python = ">=3.13"
