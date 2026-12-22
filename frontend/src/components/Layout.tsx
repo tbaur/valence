@@ -5,7 +5,7 @@
  * See LICENSE file for full license text
  */
 
-import { useEffect, useId, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { Tone } from '@/lib/group';
 
@@ -27,10 +27,6 @@ interface PageHeadProps {
 
 /** The top of every page: where it sits, its title, one line about it, and its buttons. */
 export function PageHead({ crumbs, title, sub, actions, media }: PageHeadProps) {
-  useEffect(() => {
-    document.title = `${title} | Valence`;
-  }, [title]);
-
   return (
     <header className="page-head">
       <Breadcrumbs crumbs={crumbs} current={title} />
