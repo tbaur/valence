@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.1](https://github.com/tbaur/valence/compare/v2.0.0...v2.0.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* keep collapsed lists on Sources to one line per text ([#5](https://github.com/tbaur/valence/issues/5)) ([3f7a547](https://github.com/tbaur/valence/commit/3f7a547935a66df214232ab442654ccee4a88fc1))
+* stop reporting a failure when stop all worked ([#7](https://github.com/tbaur/valence/issues/7)) ([f4b7c0a](https://github.com/tbaur/valence/commit/f4b7c0a0230ac18409d016f963c3c94f4e363ef3))
+
 ## 2.0.0 (2026-12-22)
 
 
