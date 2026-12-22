@@ -1,3 +1,8 @@
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 """XML parsing for player responses, with limits on size, depth, and element count.
 
 A document that declares a DOCTYPE is refused as soon as the parser meets it, in

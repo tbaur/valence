@@ -57,6 +57,7 @@ Run `make` to list all of them.
 - A POST for anything that plays, scans, or changes something. A GET only reads.
 - Messages that say in one plain sentence what happened.
 - Comments that explain why the code does something. Leave out what the code already says.
+- The license header at the top of each new source file. Copy it from the file next to it.
 
 ### Keep the docs in sync
 

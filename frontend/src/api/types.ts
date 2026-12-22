@@ -1,4 +1,11 @@
-/** Shapes returned by the Valence API under /v1. */
+/**
+ * Copyright (c) 2026 tbaur
+ *
+ * Licensed under the Apache License, Version 2.0
+ * See LICENSE file for full license text
+ *
+ * Shapes returned by the Valence API under /v1.
+ */
 
 export type SourceKind = 'playlist' | 'album' | 'station';
 export type RepeatMode = 'queue' | 'track' | 'off';

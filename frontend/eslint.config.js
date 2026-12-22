@@ -1,7 +1,13 @@
 /**
+ * Copyright (c) 2026 tbaur
+ *
+ * Licensed under the Apache License, Version 2.0
+ * See LICENSE file for full license text
+ *
  * Lint rules for the web UI: type-aware strict TypeScript, React hooks, and Vite's refresh check.
  * Prettier does the formatting, so its config comes last and turns off rules that would clash.
  */
+
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
 import { defineConfig } from 'eslint/config';

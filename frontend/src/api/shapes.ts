@@ -1,7 +1,13 @@
 /**
+ * Copyright (c) 2026 tbaur
+ *
+ * Licensed under the Apache License, Version 2.0
+ * See LICENSE file for full license text
+ *
  * Checks that an answer has the fields the pages use. After an upgrade, a page that was open
  * before can meet a new shape, and a missing list would otherwise break the page.
  */
+
 import type {
   Action,
   Config,

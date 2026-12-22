@@ -1,3 +1,8 @@
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 """Who may call Valence, and a request id for every call.
 
 A client must be in the allowed networks. Behind a reverse proxy the client is the

@@ -1,3 +1,8 @@
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 """LSDP (Lenbrook Service Discovery Protocol), BluOS Custom Integration API v1.7 appendix 13."""
 
 from __future__ import annotations

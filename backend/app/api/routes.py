@@ -1,3 +1,8 @@
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 """Routes under /v1. A GET never plays, scans, or reads more than it must, because any
 web page can make a browser send one."""
 

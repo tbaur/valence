@@ -1,3 +1,8 @@
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 """The `valence` command: serve, check, and drive scenes and actions from a shell.
 
 Only one process may own the state file. While the service runs, `play` and `action` ask

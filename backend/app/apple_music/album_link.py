@@ -1,3 +1,8 @@
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 """The link that plays an album, with the album taken out.
 
 Players list only the albums in Recently Added. To play one that has left it, Valence

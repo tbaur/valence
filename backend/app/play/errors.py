@@ -1,3 +1,8 @@
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 """A run that cannot finish. The message is one sentence that a person can read."""
 
 from __future__ import annotations

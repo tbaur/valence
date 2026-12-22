@@ -1,3 +1,8 @@
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 """A simulated house of BluOS players behind httpx.MockTransport.
 
 The fake follows what the players were seen to do: a leader lists its

@@ -1,3 +1,8 @@
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 """The documents, the page, and the code say the same thing.
 
 These tests read the documents as text. When one fails, change the document in the same
@@ -218,3 +223,18 @@ def test_versions_are_the_same_everywhere() -> None:
         assert f"Node.js {node[1]} or newer" in text
     assert read(".nvmrc").strip().lstrip("v").split(".")[0] == node[1]
     assert f'"{python[1]}"' in read(".github/workflows/test.yml")
+
+
+def test_every_source_file_starts_with_the_license_header() -> None:
+    header = re.compile(
+        r"Copyright \(c\) 20\d\d tbaur\W+"
+        r"Licensed under the Apache License, Version 2\.0\W+"
+        r"See LICENSE file for full license text"
+    )
+    kinds = {".py", ".ts", ".tsx", ".js", ".css", ".html", ".sh"}
+    folders = ("backend/app", "backend/tests", "frontend/src", "frontend/tests")
+    files = [path for folder in folders for path in (ROOT / folder).rglob("*")]
+    files += [*(ROOT / "backend").glob("*"), *(ROOT / "frontend").glob("*")]
+    sources = [path for path in files if path.suffix in kinds]
+    assert len(sources) > 90
+    assert [str(path) for path in sources if not header.search(path.read_text("utf-8")[:400])] == []

@@ -1,3 +1,8 @@
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 """The room directory: room name to address, served from the state file.
 
 Players keep their addresses for a long time, so a tap uses the cached address. A scan

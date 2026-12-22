@@ -1,4 +1,11 @@
-/* Design tokens and base rules. */
+/*
+ * Copyright (c) 2026 tbaur
+ *
+ * Licensed under the Apache License, Version 2.0
+ * See LICENSE file for full license text
+ *
+ * Design tokens and base rules.
+ */
 :root {
   color-scheme: dark;
   --bg: #0c1014;

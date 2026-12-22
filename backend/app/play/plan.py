@@ -1,3 +1,8 @@
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 """Choose the leader and work out which sync calls turn the rooms into one group.
 
 Pure functions over what the rooms reported, so every case is testable without players.

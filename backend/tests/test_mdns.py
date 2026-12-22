@@ -1,3 +1,8 @@
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 """Which networks are searched, and what an mDNS answer becomes. No packets are sent."""
 
 from __future__ import annotations

@@ -1,3 +1,8 @@
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 """Read-only checks for the web UI, the API, and `valence check --live`."""
 
 from __future__ import annotations

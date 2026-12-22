@@ -1,3 +1,8 @@
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 """Play a scene: the group, the source, and the fallback to the next leader."""
 
 from __future__ import annotations

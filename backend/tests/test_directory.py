@@ -1,3 +1,8 @@
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 """Scans: who shares one, what a bad device can do, and which rooms are kept."""
 
 from __future__ import annotations

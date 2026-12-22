@@ -1,3 +1,8 @@
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 """Read Apple Music playlists, albums, and stations from a player's Browse menus.
 
 Play links are copied from the menus. Valence does not invent a URL format, so a

@@ -1,3 +1,8 @@
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 """Pydantic models for the config file. Unknown keys are errors, so typos fail at startup."""
 
 from __future__ import annotations

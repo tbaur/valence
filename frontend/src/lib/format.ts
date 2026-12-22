@@ -1,3 +1,10 @@
+/**
+ * Copyright (c) 2026 tbaur
+ *
+ * Licensed under the Apache License, Version 2.0
+ * See LICENSE file for full license text
+ */
+
 import type { ActionKind, RepeatMode, Scene, StopFirst } from '@/api/types';
 
 /** "8:08 pm" on the same calendar day, or "Nov 8, 8:08 pm" on any other day. */
