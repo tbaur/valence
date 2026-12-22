@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.4](https://github.com/tbaur/valence/compare/v2.0.3...v2.0.4) (2026-12-22)
+
+
+### Bug Fixes
+
+* show just "Valence" in the browser tab ([#16](https://github.com/tbaur/valence/issues/16)) ([2206263](https://github.com/tbaur/valence/commit/2206263fdeac3bb094e3a9529b0071e133d359a3))
+
 ## [2.0.3](https://github.com/tbaur/valence/compare/v2.0.2...v2.0.3) (2026-12-22)
 
 
