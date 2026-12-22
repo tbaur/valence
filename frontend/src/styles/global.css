@@ -1293,13 +1293,26 @@ select.search {
   overflow-wrap: anywhere;
 }
 
-/* The tag moves below a name that needs the whole width. */
 .source-title {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 8px;
   align-items: baseline;
   min-width: 0;
+}
+
+/* A narrow list keeps each text on one line. A click makes the list wide and shows all of it. */
+.source-column:not(.is-wide) .card-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A tag that does not fit beside the name wraps to a second line, which is cut off here. */
+.source-column:not(.is-wide) .source-title {
+  row-gap: 8px;
+  max-height: 20px;
+  overflow: hidden;
 }
 
 .source-name {

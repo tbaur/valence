@@ -879,7 +879,8 @@ describe('What else a page can say', () => {
     expect(await screen.findByText(/^Not in Apple Music radio · plays in/)).toBeInTheDocument();
   });
 
-  it('shows whose album it is, and which sources are scenes', async () => {
+  it('starts an album with its artist and ends a playlist with its description', async () => {
+    const described: Source = { ...PLAYLIST, subtitle: 'For a quiet evening' };
     const album: Source = {
       ...PLAYLIST,
       kind: 'album',
@@ -888,12 +889,14 @@ describe('What else a page can say', () => {
       subtitle: 'Artist A',
       category: 'recently-added',
     };
-    stubFetch({ ...ROUTES, '/v1/sources': { ...SOURCES, sources: [PLAYLIST, album] } });
+    stubFetch({ ...ROUTES, '/v1/sources': { ...SOURCES, sources: [described, album] } });
     renderAt('/sources');
     const row = (await screen.findByText('Album One')).closest('li');
     expect(row).toHaveTextContent('Artist A · Recently Added · l.0000001');
     const playlist = screen.getByText('Playlist A').closest('li');
-    expect(playlist).toHaveTextContent(/^Playlist ASceneyour library/);
+    expect(playlist).toHaveTextContent(
+      /^Playlist ASceneyour library · p.AAAAAAAAAA1 · For a quiet evening/,
+    );
   });
 
   it('shows only music that plays, also when it has no title', async () => {

@@ -177,6 +177,8 @@ interface SourceRowProps {
 
 function SourceRow({ source, group, sceneName }: SourceRowProps) {
   const [failure, setFailure] = useState('');
+  // The start of the line is what a narrow list shows. The artist tells two albums apart.
+  const isAlbum = source.kind === 'album';
   return (
     <li className="source-row">
       <Art src={source.image} kind={source.kind} size="md" />
@@ -190,8 +192,9 @@ function SourceRow({ source, group, sceneName }: SourceRowProps) {
           ) : null}
         </span>
         <span className="card-meta">
-          {source.subtitle ? `${source.subtitle} · ` : ''}
+          {isAlbum && source.subtitle ? `${source.subtitle} · ` : ''}
           {sectionLabel(source.category)} · <code>{source.id}</code>
+          {!isAlbum && source.subtitle ? ` · ${source.subtitle}` : ''}
         </span>
         {failure ? (
           <span className="source-failure" role="alert">
