@@ -798,11 +798,12 @@ describe('Names for each page', () => {
     ['/groups/house', 'House'],
     ['/scenes/k7m2q9xw', 'Winter Mix'],
     ['/activity', 'Activity'],
-  ])('gives %s one main heading and a title', async (path, title) => {
+  ])('gives %s one main heading, and leaves the tab title alone', async (path, title) => {
+    document.title = 'Valence';
     stubFetch(ROUTES);
     renderAt(path);
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(title);
-    expect(document.title).toBe(`${title} | Valence`);
+    expect(document.title).toBe('Valence');
   });
 
   it('brings the open page into view in the menu', async () => {
