@@ -15,9 +15,12 @@ from app.config.models import (
 from app.endpoints import Endpoint
 from app.play.engine import Engine
 from app.play.errors import RunFailure, not_found
+from app.play.grouping import poll_until
 from app.play.house import RoomRead
 from app.play.plan import current_leader, follows_stranger, plan_group
 from app.play.runs import Run
+
+_STOP_ATTEMPTS = 2
 
 
 async def run_action(engine: Engine, action_id: str, request_id: str = "-") -> Run:
@@ -34,8 +37,8 @@ async def run_action(engine: Engine, action_id: str, request_id: str = "-") -> R
 
 
 async def _break_everything(engine: Engine, run: Run, stop_leaders: bool) -> str:
-    """Break every sync group. Stop the freed players, and the leaders too
-    for stop all. Every known room is asked, also one that the last scan missed, because
+    """Break every sync group. Stop the freed players once they have left it, and the leaders
+    too for stop all. Every known room is asked, also one that the last scan missed, because
     it may be back and playing. Clear the added rooms only when every player is free and
     stopped. When no player answers, nothing was stopped or ungrouped, so the tap fails."""
     async with engine.hold(list(engine.config.groups)):
@@ -43,32 +46,41 @@ async def _break_everything(engine: Engine, run: Run, stop_leaders: bool) -> str
         syncs = await _ask_everyone(engine, run)
         if not syncs:
             raise RunFailure(503, "No player answered.")
-        released = await asyncio.gather(
-            *(_release(engine, sync, run) for sync in syncs if sync.leads and not sync.fixed_group)
-        )
+        leaders = [sync for sync in syncs if sync.leads and not sync.fixed_group]
+        refused = await asyncio.gather(*(_release(engine, sync, run) for sync in leaders))
+        followers = {follower for sync in leaders for follower in sync.followers}
         there = {sync.endpoint for sync in syncs}
-        # A follower that is off was let go too, but it cannot say so and cannot be stopped.
-        freed = [ep for group, _held in released for ep in group if ep in there]
-        stuck = [directory.name_for(ep) for _freed, held in released for ep in held]
-        # Only a leader can let its followers go, and these leaders did not answer.
+        others = [sync.endpoint for sync in syncs if sync.endpoint not in followers]
+        # The leaders do not wait, so the music stops at once.
+        failures = await asyncio.gather(
+            *(_stop_once_free(engine, ep, run) for ep in sorted(followers & there)),
+            *(_stop_or_say(engine, ep, run) for ep in (others if stop_leaders else [])),
+        )
+        # A follower that is off cannot say whether it is free, so its leader's answer counts.
+        # Only a leader can let its followers go, and some leaders did not answer.
+        stuck = [directory.name_for(ep) for held in refused for ep in held if ep not in there]
         stuck += [s.name for s in syncs if s.master and s.master not in there and not s.fixed_group]
-        if stop_leaders:
-            targets = [sync.endpoint for sync in syncs]
-        else:
-            left = await asyncio.gather(*(_has_left(engine, ep, run) for ep in freed))
-            targets = [ep for ep, is_free in zip(freed, left, strict=True) if is_free]
-            stuck += [directory.name_for(ep) for ep in freed if ep not in targets]
-        stopped = await asyncio.gather(*(_stop(engine, ep, run) for ep in targets))
-        if stuck:
-            raise RunFailure(502, f"{stuck[0]} did not leave its group.")
-        playing = [ep for ep, is_stopped in zip(targets, stopped, strict=True) if not is_stopped]
-        if playing:
-            raise RunFailure(502, f"{directory.name_for(playing[0])} did not stop.")
+        problems = [f"{name} did not leave its group." for name in stuck]
+        problems += [failure for failure in failures if failure]
+        if problems:
+            raise RunFailure(502, problems[0])
         engine.store.clear_extra_rooms()
     if stop_leaders:
         return f"Stopped {_players(len(syncs))}"
-    grouped = sum(len(group) + 1 for group, _held in released if group)
+    grouped = len(followers) + len(leaders)
     return f"Ungrouped {_players(grouped)}" if grouped else "No players were grouped"
+
+
+async def _stop_once_free(engine: Engine, endpoint: Endpoint, run: Run) -> str:
+    """Let a room leave its group, then stop it. Why that failed, or ""."""
+    if not await _has_left(engine, endpoint, run):
+        return f"{engine.directory.name_for(endpoint)} did not leave its group."
+    return await _stop_or_say(engine, endpoint, run)
+
+
+async def _stop_or_say(engine: Engine, endpoint: Endpoint, run: Run) -> str:
+    is_stopped = await _stop(engine, endpoint, run)
+    return "" if is_stopped else f"{engine.directory.name_for(endpoint)} did not stop."
 
 
 def _players(count: int) -> str:
@@ -93,17 +105,14 @@ async def _ask_known(engine: Engine) -> dict[Endpoint, SyncStatus | None]:
     return dict(zip(endpoints, syncs, strict=True))
 
 
-async def _release(
-    engine: Engine, leader: SyncStatus, run: Run
-) -> tuple[list[Endpoint], list[Endpoint]]:
-    """Remove every follower from one leader: the ones freed, and the ones still held.
+async def _release(engine: Engine, leader: SyncStatus, run: Run) -> list[Endpoint]:
+    """Remove every follower from one leader. Returns the ones that it did not confirm.
     Calls to one leader go one at a time."""
-    freed: list[Endpoint] = []
-    held: list[Endpoint] = []
-    for follower in leader.followers:
-        is_freed = await engine.applier.remove(run, leader.endpoint, follower)
-        (freed if is_freed else held).append(follower)
-    return freed, held
+    return [
+        follower
+        for follower in leader.followers
+        if not await engine.applier.remove(run, leader.endpoint, follower)
+    ]
 
 
 async def _add_rooms(engine: Engine, action: AddRoomsAction, run: Run) -> str:
@@ -244,11 +253,10 @@ async def _free_followers(engine: Engine, read: RoomRead, run: Run) -> bool:
     """Release the rooms that follow this one, so a Stop does not reach them. False when
     one is still held."""
     for follower in read.sync.followers if read.sync is not None else ():
-        if not await engine.applier.remove(run, read.address, follower):
-            return False
-        if not engine.directory.is_known(follower):
-            continue
-        if await engine.applier.seconds_until_free(follower) is None:
+        is_free = await engine.applier.remove(run, read.address, follower)
+        if engine.directory.is_known(follower):
+            is_free = await engine.applier.seconds_until_free(follower) is not None
+        if not is_free:
             run.step(f"{read.name} is still leading, so it was not stopped")
             return False
     return True
@@ -256,8 +264,8 @@ async def _free_followers(engine: Engine, read: RoomRead, run: Run) -> bool:
 
 async def _leave(engine: Engine, read: RoomRead, leader: Endpoint, run: Run) -> bool:
     """Send RemoveSlave for one room and wait until it is free. False if it stayed."""
-    removed = await engine.applier.remove(run, leader, read.address)
-    return removed and await _has_left(engine, read.address, run)
+    await engine.applier.remove(run, leader, read.address)
+    return await _has_left(engine, read.address, run)
 
 
 async def _has_left(engine: Engine, endpoint: Endpoint, run: Run) -> bool:
@@ -280,11 +288,25 @@ async def _sync_or_none(engine: Engine, endpoint: Endpoint) -> SyncStatus | None
 
 
 async def _stop(engine: Engine, endpoint: Endpoint, run: Run) -> bool:
+    """Stop one player. The call can fail although the player goes quiet, so then what it
+    plays decides. When it still plays, the call may have been lost and is sent once more."""
     name = engine.directory.name_for(endpoint)
+    for _ in range(_STOP_ATTEMPTS):
+        try:
+            await engine.client.stop(endpoint)
+            run.step(f"Stopped {name}")
+            return True
+        except PlayerError as exc:
+            run.step(f"Stop {name} failed: {exc.reason}")
+        seconds = engine.settings.sync_settle_seconds / _STOP_ATTEMPTS
+        if await poll_until(lambda: _is_quiet(engine, endpoint), seconds) is not None:
+            run.step(f"{name} is not playing")
+            return True
+    return False
+
+
+async def _is_quiet(engine: Engine, endpoint: Endpoint) -> bool:
     try:
-        await engine.client.stop(endpoint)
-        run.step(f"Stopped {name}")
-    except PlayerError as exc:
-        run.step(f"Stop {name} failed: {exc.reason}")
+        return not (await engine.client.status(endpoint)).is_playing
+    except PlayerError:
         return False
-    return True

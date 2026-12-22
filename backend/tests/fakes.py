@@ -72,6 +72,12 @@ class FakePlayer:
     leave_lag_reads: int = 0
     # This many SyncStatus reads of the room time out.
     failed_sync_reads: int = 0
+    # A Stop that arrives while the room is still leaving its group fails.
+    refuses_stop_while_leaving: bool = False
+    # Paths whose call works and gets no answer. Seen live: a Stop failed, and the room was quiet.
+    unanswered: set[str] = field(default_factory=set)
+    # This many Stop calls get lost on the way.
+    lost_stops: int = 0
     # Paths that this room answers with an HTTP error status, such as {"/Load": 503}.
     error_status: dict[str, int] = field(default_factory=dict)
     # After a play link, /Status answers with this HTTP error status.
@@ -153,7 +159,12 @@ class FakeHouse:
             return httpx.Response(status, content=self.error_body.encode())
         if request.url.path == "/Artwork":
             return httpx.Response(301, headers={"Location": player.artwork_redirect})
+        if request.url.path == "/Stop" and player.lost_stops:
+            player.lost_stops -= 1
+            raise httpx.ReadTimeout("no answer", request=request)
         body: str = getattr(self, "_" + request.url.path.strip("/").lower())(player, query)
+        if request.url.path in player.unanswered:
+            raise httpx.ReadTimeout("no answer", request=request)
         return _xml(body)
 
     def _syncstatus(self, player: FakePlayer, _query: dict[str, list[str]]) -> str:
@@ -243,6 +254,8 @@ class FakeHouse:
         follower.master = None
 
     def _stop(self, player: FakePlayer, _query: dict[str, list[str]]) -> str:
+        if player.refuses_stop_while_leaving and player.endpoint in self.pending_leaves:
+            return "<error>Busy</error>"
         source = self._leader_of(player)
         source.state, source.stream_url = "stop", ""
         return "<state>stop</state>"

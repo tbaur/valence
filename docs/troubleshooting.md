@@ -46,6 +46,7 @@ The notification and the Activity page show the message.
 | `… is in a fixed group.` | Release the group in the BluOS app. |
 | `Another tap is using one of these rooms.` | Wait for the first tap to finish. |
 | `… did not leave its group.` | The player that leads the group didn't release this room, or the room was slow to leave. Check that the leading player is on, then try again. |
+| `… did not stop.` | Valence told the player to stop twice, and it still plays or doesn't answer. Stop it in the BluOS app. |
 | `Valence ran out of time talking to the players.` | The players answer slowly. Check the Wi-Fi signal of the rooms that are listed in the steps of that tap. |
 
 For messages about the link itself, see [docs/shortcuts.md](shortcuts.md#if-the-notification-says-something-else).

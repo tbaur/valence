@@ -41,7 +41,7 @@ def no_real_network(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.fixture(autouse=True)
 def fast_confirm(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(engine_module, "_CONFIRM_POLL_SECONDS", 0.01)
-    monkeypatch.setattr(grouping_module, "_JOIN_POLL_SECONDS", 0.01)
+    monkeypatch.setattr(grouping_module, "_POLL_SECONDS", 0.01)
     monkeypatch.setattr(directory_module, "_RECENT_SCAN_SECONDS", 0.0)
 
 

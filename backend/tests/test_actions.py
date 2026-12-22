@@ -361,6 +361,7 @@ async def test_a_player_that_does_not_stop_is_named(
 ) -> None:
     house.join("Zone One", "Zone Two")
     engine.store.add_extra_rooms("house", ["Zone Five"])
+    house.player("Zone Two").state = "play"
     house.player("Zone Two").error_status["/Stop"] = 500
     with pytest.raises(RunFailure, match=r"^Zone Two did not stop\.$") as caught:
         await run_action(engine, action)
@@ -436,6 +437,7 @@ async def test_a_removed_room_that_does_not_stop_stays_added(
 ) -> None:
     await engine.play_scene(SCENE_A)
     await run_action(engine, ADD_FIVE)
+    house.player("Zone Five").state = "play"
     house.player("Zone Five").error_status["/Stop"] = 500
     with pytest.raises(RunFailure, match=r"^Zone Five did not stop\.$"):
         await run_action(engine, REMOVE_FIVE)
@@ -713,3 +715,85 @@ async def test_a_check_is_content_with_one_list_that_has_the_music(
     assert (await check_scene(engine, SCENE_A))["ok"]
     house.browse_status[LIBRARY_KEY] = 500
     assert (await check_scene(engine, SCENE_A))["ok"]
+
+
+# A call that fails is not always a room that failed. What the room does decides.
+
+
+async def test_stop_all_lets_a_room_leave_before_it_stops_it(
+    engine: Engine, house: FakeHouse
+) -> None:
+    await engine.play_scene(SCENE_A)
+    house.player("Zone Two").leave_lag_reads = 3
+    house.player("Zone Two").refuses_stop_while_leaving = True
+    house.calls.clear()
+    run = await run_action(engine, STOP_ALL)
+    assert run.message == "Stopped 6 players"
+    assert not [step for step in run.steps if "failed" in step]
+    # The music stops at once, because the leader does not wait for the others.
+    stops = [name for name, _, _ in house.commands("/Stop")]
+    assert stops.index("Zone One") < stops.index("Zone Two")
+    assert {player.state for player in house.players.values()} == {"stop"}
+
+
+@pytest.mark.parametrize("action", [STOP_ALL, BREAK_ALL, REMOVE_FIVE])
+async def test_a_stop_without_an_answer_that_worked_is_no_failure(
+    engine: Engine, house: FakeHouse, action: str
+) -> None:
+    await engine.play_scene(SCENE_A)
+    await run_action(engine, ADD_FIVE)
+    house.player("Zone Five").unanswered = {"/Stop"}
+    run = await run_action(engine, action)
+    assert run.ok and "Zone Five is not playing" in run.steps
+    assert "Stop Zone Five failed: timeout ReadTimeout" in run.steps
+    assert engine.store.extra_rooms("house") == []
+
+
+@pytest.mark.parametrize("action", [STOP_ALL, BREAK_ALL, REMOVE_FIVE])
+async def test_a_release_without_an_answer_that_worked_is_no_failure(
+    engine: Engine, house: FakeHouse, action: str
+) -> None:
+    await engine.play_scene(SCENE_A)
+    await run_action(engine, ADD_FIVE)
+    house.player("Zone One").unanswered = {"/RemoveSlave"}
+    assert (await run_action(engine, action)).ok
+    assert "Zone Five" not in house.group("Zone One")
+
+
+async def test_a_stop_that_got_lost_is_sent_once_more(engine: Engine, house: FakeHouse) -> None:
+    player = house.player("Zone Six")
+    player.state, player.service, player.lost_stops = "play", "AppleMusic", 1
+    assert (await run_action(engine, STOP_ALL)).ok
+    assert player.state == "stop"
+    player.state, player.lost_stops = "play", 2
+    with pytest.raises(RunFailure, match=r"^Zone Six did not stop\.$"):
+        await run_action(engine, STOP_ALL)
+
+
+async def test_a_player_that_says_nothing_after_a_failed_stop_did_not_stop(
+    engine: Engine, house: FakeHouse
+) -> None:
+    house.player("Zone Six").error_status = {"/Stop": 500, "/Status": 500}
+    with pytest.raises(RunFailure, match=r"^Zone Six did not stop\.$"):
+        await run_action(engine, STOP_ALL)
+
+
+@pytest.mark.parametrize("action", [STOP_ALL, BREAK_ALL])
+async def test_a_room_that_is_off_and_was_not_released_is_named(
+    engine: Engine, house: FakeHouse, action: str
+) -> None:
+    house.join("Zone One", "Zone Two")
+    house.player("Zone One").error_status["/RemoveSlave"] = 500
+    house.player("Zone Two").down = True
+    with pytest.raises(RunFailure, match=r"^Zone Two did not leave its group\.$"):
+        await run_action(engine, action)
+
+
+async def test_a_removed_leader_that_lets_go_without_an_answer(
+    engine: Engine, house: FakeHouse
+) -> None:
+    engine.store.add_extra_rooms("house", ["Zone Five"])
+    house.join("Zone Five", "Zone Six")
+    house.player("Zone Five").unanswered = {"/RemoveSlave"}
+    assert (await run_action(engine, REMOVE_FIVE)).message == "Removed Zone Five"
+    assert house.group("Zone Five") == set()
