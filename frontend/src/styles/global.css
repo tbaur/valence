@@ -10,6 +10,7 @@
   --muted: #8b9bb0;
   /* Darkest gray that still meets 4.5:1 on --chrome, the lightest surface it is used on. */
   --faint: #8290a2;
+  --scroll-bar: #4a5a70;
   --accent: #3d9cf0;
   --ok: #3ecf8e;
   --warn: #e0a84a;
@@ -24,6 +25,9 @@
 
 * {
   box-sizing: border-box;
+  /* Without this, macOS draws a wide bar on a gray track when the pointer is on it. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-bar) transparent;
 }
 
 html,
