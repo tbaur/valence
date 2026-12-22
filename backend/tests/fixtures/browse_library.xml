@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<browse serviceIcon="/Sources/images/AppleMusicIcon.png" serviceName="Apple Music" searchKey="AppleMusic:Search" type="playlists" nextKey="AppleMusic:Playlist/%2FPlaylists%3Fservice=AppleMusic&amp;offset=25">
+  <item browseKey="AppleMusic:MG/AppleMusic-Playlist?playlistid=p.AAAAAAAAAA1" contextMenuKey="AppleMusic:CM/AppleMusic-Playlist?playlistid=p.AAAAAAAAAA1" playURL="/Load?service=AppleMusic&amp;name=Playlist+A&amp;id=p.AAAAAAAAAA1" text="Playlist A" text2="A playlist for tests." image="https://example.com/a.jpg" type="playlist">
+    <contextMenu>
+      <item actionURL="/Add?clear=0&amp;playlistid=p.AAAAAAAAAA1&amp;playnow=1&amp;service=AppleMusic&amp;shuffle=0" text="Play now" type="add-now"></item>
+      <item actionURL="/Add?playlistid=p.AAAAAAAAAA1&amp;playnow=1&amp;service=AppleMusic&amp;shuffle=1" text="Shuffle" type="add-shuffle"></item>
+      <item actionURL="/Add?playlistid=p.AAAAAAAAAA1&amp;playnow=-1&amp;service=AppleMusic&amp;where=next" text="Add next" type="add-next"></item>
+      <item actionURL="/SetPreset?name=Playlist+A&amp;service=AppleMusic&amp;url=%2FLoad%3Fservice%3DAppleMusic%26id%3Dp.AAAAAAAAAA1" text="Add preset" type="preset"></item>
+    </contextMenu>
+  </item>
+  <item browseKey="AppleMusic:MG/AppleMusic-Playlist?playlistid=p.BBBBBBBBBB2" playURL="/Load?service=AppleMusic&amp;name=Playlist+B&amp;id=p.BBBBBBBBBB2" text="Playlist B" text2="" image="https://example.com/b.jpg" type="playlist">
+    <contextMenu>
+      <item actionURL="http://203.0.113.9:11000/Add?playlistid=p.BBBBBBBBBB2&amp;playnow=1&amp;service=AppleMusic&amp;shuffle=1" text="Shuffle" type="add-shuffle"></item>
+    </contextMenu>
+  </item>
+  <item playURL="http://203.0.113.9/Load?id=p.CCCCCCCCCC3" text="Elsewhere" type="playlist"></item>
+</browse>

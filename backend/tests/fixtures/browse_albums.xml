@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<browse serviceIcon="/Sources/images/AppleMusicIcon.png" serviceName="Apple Music" searchKey="AppleMusic:Search" type="albums">
+  <item playURL="/Add?playnow=1&amp;service=AppleMusic&amp;albumid=l.0000001" text="Album One" text2="Artist A" image="https://example.com/album-1.jpg" type="album">
+    <contextMenu>
+      <item actionURL="/Add?albumid=l.0000001&amp;clear=1&amp;playnow=1&amp;service=AppleMusic&amp;shuffle=0&amp;where=next" text="Play now" type="add-now"></item>
+      <item actionURL="/Add?albumid=l.0000001&amp;playnow=1&amp;service=AppleMusic&amp;shuffle=1&amp;where=next" text="Shuffle" type="add-shuffle"></item>
+    </contextMenu>
+  </item>
+  <item playURL="/Add?playnow=1&amp;service=AppleMusic&amp;albumid=l.0000002" text="Album Two" text2="Artist A" image="https://example.com/album-2.jpg" type="album">
+    <contextMenu>
+      <item actionURL="/Add?albumid=l.0000002&amp;playnow=1&amp;service=AppleMusic&amp;shuffle=1&amp;where=next" text="Shuffle" type="add-shuffle"></item>
+    </contextMenu>
+  </item>
+</browse>

@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SyncStatus etag="262" syncStat="262" version="1.0.0" id="192.168.1.10:11010" db="-46.5" volume="42" name="Zone Three" model="MODEL-A" modelName="Model A" class="streamer" icon="/images/players/model-a.png" brand="Brand A" schemaVersion="36" initialized="true" mac="02:00:00:00:00:01:11010"><master port="11000">192.168.1.10</master><pairWithSub></pairWithSub></SyncStatus>

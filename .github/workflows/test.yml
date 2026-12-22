@@ -1,0 +1,103 @@
+name: Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  # A package can get an advisory without a change here, so the audits also run weekly.
+  schedule:
+    - cron: "23 6 * * 1"
+
+permissions:
+  contents: read
+
+# Every commit on main keeps its own result, so the README badge reflects it.
+concurrency:
+  group: test-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    name: Backend (Python ${{ matrix.python-version }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest ]
+        python-version: ["3.13", "3.14", "3.15"]
+        # Networking and file locks differ on macOS, where many people run it.
+        include:
+          - os: macos-latest
+            python-version: "3.13"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+      - name: Install
+        run: make backend/.venv/.dev-tools PYTHON=python3
+      - name: Lint
+        run: make lint-backend
+      - name: Test
+        run: make test-backend
+      - name: pip-audit
+        run: make audit-backend
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install
+        run: make frontend/node_modules/.installed
+      - name: Audit
+        working-directory: frontend
+        run: npm audit --omit=dev --audit-level=moderate
+      # The gate above covers only runtime dependencies. Development tools run
+      # on every developer machine and in CI, so high and critical advisories
+      # in them fail the build too.
+      - name: Audit full tree
+        working-directory: frontend
+        run: npm audit --audit-level=high
+      - name: Lint
+        run: make lint-frontend
+      - name: Test
+        run: make test-frontend
+      - name: Build
+        run: make build
+
+  # Branch protection requires this one check, so the Python matrix can change
+  # without editing the required check names.
+  tests-passed:
+    name: Tests passed
+    if: always()
+    needs: [ backend, frontend ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every test job to succeed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            if [ "$result" != "success" ]; then
+              echo "::error::A test job ended with result: $result"
+              exit 1
+            fi
+          done

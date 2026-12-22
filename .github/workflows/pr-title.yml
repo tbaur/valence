@@ -1,0 +1,27 @@
+name: Pull request title
+
+# The title becomes the commit subject on main, and release-please reads it to pick the
+# next version and to write the release notes. A title in another form is left out.
+
+on:
+  pull_request:
+    branches: [ main ]
+    types: [ opened, edited, reopened, synchronize ]
+
+permissions: {}
+
+jobs:
+  title:
+    name: Conventional Commit title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          types='feat|fix|perf|revert|docs|chore|refactor|style|test|ci'
+          if ! [[ "$TITLE" =~ ^($types)(\([a-z0-9-]+\))?!?:\ .+ ]]; then
+            echo "::error::Start the title with a type, such as 'fix: keep a room that answered'. See RELEASING.md."
+            exit 1
+          fi

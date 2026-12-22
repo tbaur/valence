@@ -1,0 +1,72 @@
+# Dependabot keeps dependencies current. Frontend npm and backend pip are updated
+# separately; github-actions are grouped weekly. Minor and patch updates are
+# grouped to reduce PR noise.
+# See: https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      # A runtime dependency ships to users, so its update is a fix and makes a
+      # release. Development tools only change the build.
+      prefix: "fix"
+      prefix-development: "chore"
+    ignore:
+      # typescript-eslint 8 allows typescript >=4.8.4 <6.1.0. Stay on 6.0.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+    groups:
+      # @vitest/coverage-v8 pins an exact peer on the matching vitest version,
+      # so bumping either one alone can never install (npm ERESOLVE). Group them
+      # across all update types. Must stay above the catch-all: Dependabot
+      # assigns a dependency to the first group whose patterns match.
+      vitest:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
+      # Batch only low-risk patch/minor updates so they stay easy to review.
+      # Major bumps (for example vite and eslint) arrive as their own
+      # PRs and get evaluated and migrated deliberately.
+      frontend:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "ci"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "pip"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      # A runtime dependency ships to users, so its update is a fix and makes a
+      # release. Development tools only change the build.
+      prefix: "fix"
+      prefix-development: "chore"
+    groups:
+      # requirements.txt is what Valence runs with. The tools in requirements-dev.txt
+      # are development dependencies, so they get their own group and the chore prefix.
+      backend:
+        dependency-type: "production"
+        update-types:
+          - "minor"
+          - "patch"
+      backend-dev-tools:
+        dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"

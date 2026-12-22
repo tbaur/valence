@@ -1,0 +1,16 @@
+# The packages that Valence runs with.
+#
+# Change this file, then run `make lock`. That pins every package, and every package
+# those need, to one version with its hashes in requirements.txt.
+fastapi>=0.162.2
+httpx>=0.28.1
+ifaddr>=0.2.0
+pydantic>=2.14.3
+pydantic-settings>=2.16.2
+python-dotenv>=1.2.4
+pyyaml>=6.0.3
+uvicorn>=0.54.0
+zeroconf>=0.154.0
+# A faster event loop and HTTP parser. uvicorn uses them when they are there.
+httptools>=0.6.4
+uvloop>=0.21.0

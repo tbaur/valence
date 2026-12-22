@@ -1,0 +1,59 @@
+# An example config. Every name and id in it is made up. docs/config.md explains each key.
+#
+# Room names must match the names in the BluOS app exactly.
+# `valence new-id` prints a new id. Once a Shortcut uses an id, don't change it.
+
+groups:
+  house:
+    # The rooms that should lead, in order. If none of them answers, another room leads.
+    leaders: [Zone One, Zone Two]
+    rooms: [Zone One, Zone Two, Zone Three, Zone Four]
+
+scenes:
+  u5575cnu:
+    name: Winter Mix
+    group: house
+    source: { kind: playlist, id: p.AAAAAAAAAAAAA1 }
+    # A playlist shuffles and repeats unless you change that.
+
+  xv7gipgw:
+    name: Morning Radio
+    group: house
+    source: { kind: station, id: ra.1000000001 }
+    # never, outside-bluos, or always. outside-bluos stops rooms that play AirPlay, Roon, or an input.
+    stop_first: outside-bluos
+
+  h2iy4pmp:
+    name: Album Order
+    group: house
+    source: { kind: playlist, id: p.BBBBBBBBBBBBB2 }
+    shuffle: false
+    # queue, track, or off
+    repeat: off
+
+  n4p6r8t2:
+    name: Album One
+    group: house
+    # An album plays once, in order, unless you set shuffle or repeat.
+    source: { kind: album, id: l.0000001 }
+
+actions:
+  gxr2rnxn:
+    name: Add Zone Five
+    do: add-rooms
+    group: house
+    rooms: [Zone Five]
+
+  v7u4wibf:
+    name: Remove Zone Five
+    do: remove-rooms
+    group: house
+    rooms: [Zone Five]
+
+  r2g6nbjv:
+    name: Break all
+    do: break-all
+
+  s7ejwyev:
+    name: Stop all
+    do: stop-all

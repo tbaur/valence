@@ -1,0 +1,46 @@
+# Valence runs from this checkout and is not published as a package. The packages it needs are
+# in requirements.in, and the exact versions that `make install` uses are in requirements.txt.
+[project]
+name = "valence"
+version = "2.0.0"
+description = "One-tap Apple Shortcuts scenes for BluOS players"
+readme = "../README.md"
+requires-python = ">=3.13"
+license = "Apache-2.0"
+authors = [{ name = "tbaur" }]
+
+[project.urls]
+Repository = "https://github.com/tbaur/valence"
+Changelog = "https://github.com/tbaur/valence/blob/main/CHANGELOG.md"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.coverage.run]
+branch = true
+source = ["app"]
+
+[tool.coverage.report]
+fail_under = 98
+show_missing = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "ASYNC", "BLE", "RUF", "SIM", "LOG"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests assert, and parse only their own XML.
+"tests/*" = ["S101", "S314"]
+# Inline player XML reads better unwrapped.
+"tests/fakes.py" = ["E501"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+packages = ["app"]

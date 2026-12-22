@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<browse serviceIcon="/Sources/images/AppleMusicIcon.png" serviceName="Apple Music" searchKey="AppleMusic:Search" type="items">
+  <category text="Apple Music Radio">
+    <item contextMenuKey="AppleMusic:CM/AppleMusic-Item?URL=AppleMusic%3Alive%3Ara.1000000001&amp;preset_id=ra.1000000001&amp;text=Station+One" playURL="/Play?url=AppleMusic%3Alive%3Ara.1000000001&amp;title=Station+One&amp;image=https%3A%2F%2Fexample.com%2Fs1.jpg" text="Station One" text2="Live Station" image="https://example.com/s1.jpg" type="audio">
+      <contextMenu>
+        <item actionURL="/SetPreset?name=Station+One&amp;service=AppleMusic&amp;url=AppleMusic%3Alive%3Ara.1000000001" text="Add preset" type="preset"></item>
+      </contextMenu>
+    </item>
+    <item playURL="/Play?url=AppleMusic%3Aradio%3Ara.a-2000000002&amp;title=Station+Two" text="Station Two" text2="" type="audio"></item>
+  </category>
+</browse>
