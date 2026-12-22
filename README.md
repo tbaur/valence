@@ -107,7 +107,7 @@ BluOS calls the player that leads a group the primary, and the others secondarie
 
 ## Security
 
-BluOS players have no password, so anyone on your network can already control them. Valence has no sign-in either. It only answers the networks that you allow, and it refuses requests that other websites send through your browser. **Don't open it to the internet.** [SECURITY.md](SECURITY.md) has the details.
+BluOS players have no password, so anyone on your network can already control them. Valence has no sign-in either. It only answers the networks that you allow, and it refuses requests that other websites send through your browser. Don't open it to the internet. That would be the same as putting your BluOS players on the internet. [SECURITY.md](SECURITY.md) has the details.
 
 ## Trademarks
 
