@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.3](https://github.com/tbaur/valence/compare/v2.0.2...v2.0.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* show only the text that Apple Music has on Sources ([#11](https://github.com/tbaur/valence/issues/11)) ([a8f828a](https://github.com/tbaur/valence/commit/a8f828a50e275cd35deb1acc977039ea064c9ef4))
+
 ## [2.0.2](https://github.com/tbaur/valence/compare/v2.0.1...v2.0.2) (2026-12-22)
 
 
