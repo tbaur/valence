@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.5](https://github.com/tbaur/valence/compare/v2.0.4...v2.0.5) (2026-12-30)
+
+
+### Bug Fixes
+
+* bump the backend group in /backend with 2 updates ([#19](https://github.com/tbaur/valence/issues/19)) ([de6b607](https://github.com/tbaur/valence/commit/de6b6070638b7c62ffdc0ca1fdaaf9a272f31344))
+* bump the frontend group in /frontend with 5 updates ([#18](https://github.com/tbaur/valence/issues/18)) ([7cd2c37](https://github.com/tbaur/valence/commit/7cd2c37c1130a22e0fcc08578f94ae7d3bec8759))
+
 ## [2.0.4](https://github.com/tbaur/valence/compare/v2.0.3...v2.0.4) (2026-12-22)
 
 
