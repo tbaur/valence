@@ -9,6 +9,10 @@ updates:
     directory: "/frontend"
     schedule:
       interval: "weekly"
+    # Wait 3 days before proposing a new version, so a hijacked or broken
+    # release has time to be caught. Security updates skip this wait.
+    cooldown:
+      default-days: 3
     commit-message:
       # A runtime dependency ships to users, so its update is a fix and makes a
       # release. Development tools only change the build.
@@ -41,6 +45,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 3
     commit-message:
       prefix: "ci"
     groups:
@@ -52,6 +58,8 @@ updates:
     directory: "/backend"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 3
     commit-message:
       # A runtime dependency ships to users, so its update is a fix and makes a
       # release. Development tools only change the build.
