@@ -41,10 +41,27 @@ Restart=on-failure
 RestartSec=5
 # The config or a setting is wrong. Trying again does not help.
 RestartPreventExitStatus=2
+# Valence can only write to the folder that holds state.json, and not to its own code.
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/user/valence
+ReadOnlyPaths=/home/user/valence/app
+# It needs no other rights, no devices, and only the network.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_NETLINK AF_UNIX
+UMask=0077
 
 [Install]
 WantedBy=multi-user.target
 ```
+
+The lines from `ProtectSystem` on limit what Valence can do on the computer if somebody finds a way to misuse it. `ReadWritePaths` must be the folder that `VALENCE_STATE_PATH` is in, and `ReadOnlyPaths` must be the checkout. Keep the state file outside the checkout, as described above. If Valence can't write to the folder with the state file, it still plays, but it can't save its state, and the log says `state_not_saved`.
 
 **macOS, with launchd.** Save this as `~/Library/LaunchAgents/com.example.valence.plist`, with your own paths. Then run `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.valence.plist`. Valence starts when you log in.
 
