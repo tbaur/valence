@@ -301,6 +301,11 @@ const MESSAGES: { message: string; fix: string }[] = [
     fix: "Add the name in the link to that setting, or use the computer's address in the link.",
   },
   {
+    message:
+      'Valence does not know this reverse proxy. Add its address to VALENCE_TRUSTED_PROXIES and restart.',
+    fix: 'Add the address of the computer that the proxy runs on to that setting.',
+  },
+  {
     message: 'Nothing shows when a tap fails',
     fix: 'In the shared Shortcut, make sure that Count reads Shortcut Input.',
   },

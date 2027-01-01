@@ -41,10 +41,27 @@ Restart=on-failure
 RestartSec=5
 # The config or a setting is wrong. Trying again does not help.
 RestartPreventExitStatus=2
+# Valence can only write to the folder that holds state.json, and not to its own code.
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/user/valence
+ReadOnlyPaths=/home/user/valence/app
+# It needs no other rights, no devices, and only the network.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_NETLINK AF_UNIX
+UMask=0077
 
 [Install]
 WantedBy=multi-user.target
 ```
+
+The lines from `ProtectSystem` on limit what Valence can do on the computer if somebody finds a way to misuse it. `ReadWritePaths` must be the folder that `VALENCE_STATE_PATH` is in, and `ReadOnlyPaths` must be the checkout. Keep the state file outside the checkout, as described above. If Valence can't write to the folder with the state file, it still plays, but it can't save its state, and the log says `state_not_saved`.
 
 **macOS, with launchd.** Save this as `~/Library/LaunchAgents/com.example.valence.plist`, with your own paths. Then run `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.valence.plist`. Valence starts when you log in.
 
@@ -111,7 +128,7 @@ VALENCE_ALLOWED_HOSTS=valence.example.com
 ```
 
 - **Send `X-Forwarded-For`.** Valence checks that address against `VALENCE_ALLOWED_NETWORKS`. If the proxy sends no forwarding headers at all, every request seems to come from the proxy, and Valence allows it. If it sends other forwarding headers but not `X-Forwarded-For`, Valence refuses the request.
-- **If the proxy runs on another machine,** put its address in `VALENCE_TRUSTED_PROXIES`, and set `VALENCE_HOST` so that the proxy can reach Valence. Your value replaces the default `127.0.0.1`, so list both if you need both.
+- **If the proxy runs on another machine,** put its address in `VALENCE_TRUSTED_PROXIES`, and set `VALENCE_HOST` so that the proxy can reach Valence. Your value replaces the default `127.0.0.1`, so list both if you need both. If the proxy sends forwarding headers and isn't in the list, Valence answers 403 and says so.
 - **Keep the read timeout longer than a tap.** A tap can take 20 seconds to read Apple Music, and then up to `VALENCE_RUN_DEADLINE_SECONDS`.
 - **Listen on IPv4 only.** Valence doesn't accept IPv6 clients, so don't add an IPv6 `listen` line.
 

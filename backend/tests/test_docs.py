@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 from fastapi.routing import APIRoute
 
-from app.api.access import CROSS_SITE_MESSAGE, DENIED_MESSAGE, HOST_MESSAGE
+from app.api.access import CROSS_SITE_MESSAGE, DENIED_MESSAGE, HOST_MESSAGE, PROXY_MESSAGE
 from app.api.routes import router
 from app.apple_music.catalog import PAGE_LIMIT, SECTIONS
 from app.cli import _parser
@@ -134,6 +134,7 @@ LINK_MESSAGES = [
     DENIED_MESSAGE,
     CROSS_SITE_MESSAGE,
     HOST_MESSAGE,
+    PROXY_MESSAGE,
     "Not found",
 ]
 

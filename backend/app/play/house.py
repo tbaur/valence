@@ -14,7 +14,7 @@ from dataclasses import dataclass, replace
 
 from app.bluos.client import BluOSClient, PlayerError
 from app.bluos.models import PlayerStatus, SyncStatus
-from app.bluos.xml import clean_links
+from app.bluos.xml import MAX_TEXT_LENGTH, clean_links
 from app.discovery.directory import RoomDirectory
 from app.endpoints import Endpoint
 
@@ -154,6 +154,6 @@ def _log_room(read: RoomRead, level: int) -> None:
             "room": read.name,
             "outcome": read.status.state,
             "service": read.status.service,
-            "stream_url": clean_links(read.status.stream_url),
+            "stream_url": clean_links(read.status.stream_url)[:MAX_TEXT_LENGTH],
         },
     )

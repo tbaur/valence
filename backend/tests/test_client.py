@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import gzip
+import time
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 
@@ -259,6 +260,15 @@ async def test_a_menu_page_gets_more_time_than_a_status(settings: Settings) -> N
 )
 def test_a_logged_link_has_no_password(link: str, logged: str) -> None:
     assert clean_links(link) == logged
+
+
+def test_a_long_text_is_cleaned_at_once() -> None:
+    """Any device can answer with a long error, and nothing else runs while it is cleaned."""
+    text = "a." * 50_000
+    started = time.process_time()
+    assert clean_links(text) == text
+    # It takes a few milliseconds. A pattern that starts over at each word takes over 10 s.
+    assert time.process_time() - started < 2
 
 
 @pytest.mark.parametrize(

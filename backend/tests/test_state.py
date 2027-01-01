@@ -57,6 +57,19 @@ def test_runs_keep_the_newest_across_a_restart(tmp_path: Path) -> None:
     assert [room.name for room in StateStore(path).rooms()] == ["Zone One"]
 
 
+def test_a_room_with_a_name_that_is_too_long_is_dropped(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A file from before the limit can hold one, and every tap would write it again."""
+    path = tmp_path / "state.json"
+    good = {"name": "Zone One", "ip": "192.168.1.10", "port": 11000}
+    bad = {"name": "x" * 5000, "ip": "192.168.1.11", "port": 11000}
+    saved = {"rooms": {"192.168.1.10:11000": good, "192.168.1.11:11000": bad}}
+    path.write_text(json.dumps(saved), encoding="utf-8")
+    assert [room.name for room in StateStore(path).rooms()] == ["Zone One"]
+    assert caplog.messages == ["rooms_skipped"]
+
+
 def test_a_part_that_cannot_be_read_does_not_drop_the_others(
     tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:

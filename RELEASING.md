@@ -44,8 +44,10 @@ GitHub explains this in [bot-created pull requests can run workflows](https://gi
 
 ## Repository settings
 
-**Actions, General:** workflows can only read by default, and each one asks for more if it needs it. "Allow GitHub Actions to create and approve pull requests" is on, because release-please needs it to open the Release PR. Actions must be pinned to a commit. Runs from outside contributors need an approval.
+**Actions, General:** workflows can only read by default, and each one asks for more if it needs it. "Allow GitHub Actions to create and approve pull requests" is on, because release-please needs it to open the Release PR. Actions must be pinned to a commit, and only GitHub's own actions and release-please can run. To use another one, add it to the list first. Runs from outside contributors need an approval.
 
 **Pull requests:** only squash merges are allowed. The title becomes the commit subject, and the body is empty. GitHub deletes the branch after the merge.
 
-**Branch protection on `main`:** changes need a pull request, and the checks `Tests passed` and `Dependency review` must pass. History stays linear, and nobody can force-push or delete the branch. This applies to administrators too. `Tests passed` waits for all the test jobs, so this setting stays the same when the list of Python versions changes.
+**Branch protection on `main`:** changes need a pull request, and the checks `Tests passed` and `Dependency review` must pass. CodeQL must have scanned the change and found no error, and no security problem of medium severity or higher. History stays linear, and nobody can force-push or delete the branch. This applies to administrators too. `Tests passed` waits for all the test jobs, so this setting stays the same when the list of Python versions changes.
+
+**Release tags:** nobody can move or delete a `v*` tag, administrators included. Immutable releases are on, so a published release keeps its tag and its files. If a release is broken, publish a new one.

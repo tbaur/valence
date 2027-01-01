@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 import pytest
 
 from app.bluos.models import parse_status, parse_sync_status
-from app.bluos.xml import XmlLimits, parse_xml
+from app.bluos.xml import MAX_TEXT_LENGTH, XmlLimits, parse_xml
 from app.endpoints import Endpoint, is_player_ip, parse_endpoint
 from app.ids import ID_ALPHABET, is_valid_id, new_id
 from tests.fakes import FIXTURES
@@ -174,6 +174,22 @@ def test_a_parsed_document_matches_the_standard_parser() -> None:
 )
 def test_only_home_addresses_are_players(address: str, is_player: bool) -> None:
     assert is_player_ip(address) is is_player
+
+
+def test_long_names_from_a_player_are_cut() -> None:
+    """They go into the state file and the log, and any device can send them."""
+    long = "x" * 5000
+    sync = parse_sync_status(
+        ET.fromstring(f'<SyncStatus name="{long}" modelName="{long}"/>'), Endpoint("192.168.1.10")
+    )
+    assert sync is not None
+    assert {len(sync.name), len(sync.model)} == {MAX_TEXT_LENGTH}
+    names = ("state", "service", "serviceName", "title1", "title2")
+    body = "".join(f"<{name}>{long}</{name}>" for name in names)
+    status = parse_status(ET.fromstring(f"<status>{body}</status>"))
+    assert status is not None
+    shown = (status.state, status.service, status.service_name, status.title, status.subtitle)
+    assert {len(text) for text in shown} == {MAX_TEXT_LENGTH}
 
 
 def test_ids() -> None:

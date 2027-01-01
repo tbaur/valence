@@ -19,7 +19,7 @@ While no player answers, Valence looks again every 30 seconds.
 - The name in the config must match the name in the BluOS app exactly. `valence rooms` prints the names.
 - `(missing)` means that the last scan didn't find the player. Check that it has power. Until it's back, Valence leaves it out and plays the rest.
 - If two players have the same name, Valence can't tell which one you mean. Rename one in the BluOS app.
-- Valence forgets a player that isn't in the config after 30 days without an answer.
+- Valence forgets a player that isn't in the config after 30 days without an answer, or sooner if it knows more than 256 players.
 
 ## The web UI does not open
 
@@ -28,6 +28,7 @@ While no player answers, Valence looks again every 30 seconds.
 | The browser can't connect | By default, Valence only listens on its own computer. Set `VALENCE_HOST`. See [Who can reach it](server.md#who-can-reach-it). |
 | `Valence only answers on your home network.` | Add your device's network to `VALENCE_ALLOWED_NETWORKS`. If you use a reverse proxy, check that it sends `X-Forwarded-For`. |
 | `Valence does not know this address.` | Add the name in the address bar to `VALENCE_ALLOWED_HOSTS`, and restart Valence. |
+| `Valence does not know this reverse proxy.` | Add the address of the computer that the proxy runs on to `VALENCE_TRUSTED_PROXIES`, and restart Valence. |
 | `The web UI is not built.` | Run `make build`, then reload the page. |
 | `Valence was updated. Reload this page.` | The page was open during an upgrade. Reload it. |
 

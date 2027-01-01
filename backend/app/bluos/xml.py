@@ -18,9 +18,13 @@ from dataclasses import dataclass
 from xml.parsers import expat
 
 _MAX_ATTRIBUTES = 200
+# The longest name or title that Valence keeps. Real ones are far shorter, and any device on
+# the network can send one that would fill the state file and the log.
+MAX_TEXT_LENGTH = 500
 # A link: scheme, optional user info, then address and path up to a query or fragment. The
-# user info ends at the last @, because a password can hold one.
-_LINK = re.compile(r"\b([a-z][a-z0-9+.-]*://)(?:[^\s/?#]*@)?([^\s?#]*)\S*", re.IGNORECASE)
+# user info ends at the last @, because a password can hold one. The scheme has a longest
+# length, because without one a long text with no link in it takes minutes to search.
+_LINK = re.compile(r"\b([a-z][a-z0-9+.-]{0,31}://)(?:[^\s/?#]*@)?([^\s?#]*)\S*", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -93,6 +97,11 @@ def clean_links(text: str) -> str:
     """Text that is safe to log: a link keeps its address and path and loses its user
     info, query, and fragment, which can carry a token."""
     return _LINK.sub(r"\1\2", text)
+
+
+def short_text(text: str | None) -> str:
+    """A name or a title from a player, cut when it is too long to be a real one."""
+    return (text or "").strip()[:MAX_TEXT_LENGTH]
 
 
 def child_text(element: ET.Element, tag: str) -> str:

@@ -58,6 +58,7 @@ The links only work on your home network, so a tap over cellular fails and plays
 | Valence only answers on your home network. | Connect to your home network. If you use a VPN into it, add the VPN's range to VALENCE_ALLOWED_NETWORKS. |
 | Valence ignored this request because it came from another website. | Run the link from the Shortcut, not from a web page. |
 | Valence does not know this address. Add its name to VALENCE_ALLOWED_HOSTS and restart. | Add the name in the link to that setting, or use the computer's address in the link. |
+| Valence does not know this reverse proxy. Add its address to VALENCE_TRUSTED_PROXIES and restart. | Add the address of the computer that the proxy runs on to that setting. |
 | *Nothing shows when a tap fails* | In the shared Shortcut, make sure that Count reads Shortcut Input. |
 
 ## Ids
