@@ -16,6 +16,7 @@ from app.apple_music import catalog as catalog_module
 from app.apple_music.catalog import Source
 from app.bluos.client import PlayerError
 from app.bluos.models import PlayerStatus
+from app.bluos.xml import MAX_TEXT_LENGTH
 from app.discovery import directory as directory_module
 from app.endpoints import Endpoint
 from app.play.actions import run_action
@@ -867,6 +868,16 @@ async def test_a_stream_link_is_logged_without_its_token(
         await group_report(engine, "house")
     links = {str(r["stream_url"]) for r in _logged(caplog, "room_state")}
     assert links == {"", "https://example.com/live"}
+
+
+async def test_a_long_stream_link_is_logged_in_part(
+    engine: Engine, house: FakeHouse, caplog: pytest.LogCaptureFixture
+) -> None:
+    house.player("Zone One").stream_url = "https://example.com/" + "x" * 5000
+    with caplog.at_level(logging.DEBUG, logger="app.play.house"):
+        await group_report(engine, "house")
+    longest = max(len(str(r["stream_url"])) for r in _logged(caplog, "room_state"))
+    assert longest == MAX_TEXT_LENGTH
 
 
 async def test_a_cancelled_reader_does_not_cancel_the_read_it_shares(

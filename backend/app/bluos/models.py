@@ -10,7 +10,7 @@ from __future__ import annotations
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
-from app.bluos.xml import attribute, child_text
+from app.bluos.xml import attribute, child_text, short_text
 from app.endpoints import Endpoint, make_endpoint, parse_endpoint
 
 # Attributes a player shows on SyncStatus while it is in a fixed group from the BluOS app.
@@ -84,8 +84,8 @@ def parse_sync_status(root: ET.Element, asked: Endpoint) -> SyncStatus | None:
             followers.append(follower)
     return SyncStatus(
         endpoint=asked,
-        name=attribute(root, "name"),
-        model=attribute(root, "modelName") or attribute(root, "model"),
+        name=short_text(root.get("name")),
+        model=short_text(root.get("modelName")) or short_text(root.get("model")),
         master=_master(root),
         followers=tuple(sorted(followers)),
         fixed_group=any(name in root.attrib for name in FIXED_GROUP_ATTRIBUTES),
@@ -97,14 +97,14 @@ def parse_status(root: ET.Element) -> PlayerStatus | None:
     if root.tag != "status":
         return None
     return PlayerStatus(
-        state=child_text(root, "state"),
-        service=child_text(root, "service"),
+        state=short_text(root.findtext("state")),
+        service=short_text(root.findtext("service")),
         stream_url=child_text(root, "streamUrl"),
-        title=child_text(root, "title1"),
-        subtitle=child_text(root, "title2"),
+        title=short_text(root.findtext("title1")),
+        subtitle=short_text(root.findtext("title2")),
         image=child_text(root, "image"),
         queue_id=child_text(root, "pid"),
-        service_name=child_text(root, "serviceName"),
+        service_name=short_text(root.findtext("serviceName")),
     )
 
 

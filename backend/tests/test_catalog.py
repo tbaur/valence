@@ -22,6 +22,7 @@ from app.apple_music.catalog import (
     source_from_item,
     sources_from_page,
 )
+from app.bluos.xml import MAX_TEXT_LENGTH
 from app.config.models import SourceRef
 from app.endpoints import Endpoint
 from app.play.engine import Engine
@@ -62,6 +63,14 @@ def test_links_to_other_hosts_are_dropped() -> None:
     sources = sources_from_page(page("browse_library.xml"), LIBRARY)
     assert sources[1].shuffle_path == ""
     assert "Elsewhere" not in [s.name for s in sources]
+
+
+def test_a_long_name_in_a_menu_is_cut() -> None:
+    long = "x" * 5000
+    row = ET.fromstring(f'<item playURL="/Load?id=p.CCCCCCCCCC3" text="{long}" text2="{long}"/>')
+    source = source_from_item(row, LIBRARY)
+    assert source is not None
+    assert {len(source.name), len(source.subtitle)} == {MAX_TEXT_LENGTH}
 
 
 def test_a_playlist_with_no_name_is_left_out() -> None:

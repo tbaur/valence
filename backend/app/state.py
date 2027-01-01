@@ -29,6 +29,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from app.apple_music.album_link import is_template
+from app.bluos.xml import MAX_TEXT_LENGTH
 from app.config.models import MAX_LABEL
 from app.endpoints import Endpoint, make_endpoint
 
@@ -76,10 +77,10 @@ def own_state(path: Path) -> Iterator[bool]:
 class RoomRecord(BaseModel):
     """One player as last seen. Keyed by ``ip:port`` in the state file."""
 
-    name: str
+    name: str = Field(max_length=MAX_TEXT_LENGTH)
     ip: str
     port: int
-    model: str = ""
+    model: str = Field(default="", max_length=MAX_TEXT_LENGTH)
     last_seen: str = ""
     missing: bool = False
 

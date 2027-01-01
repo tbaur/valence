@@ -30,7 +30,7 @@ A website that you visit at home could try to reach Valence through your browser
 
 - Valence only calls private IPv4 addresses, and it only sends commands to players that answered a scan or are in `VALENCE_PLAYERS`.
 - It only sends play links that a player listed. The one exception is an album that is no longer in Recently Added. For that, Valence puts the album id from your config into the link format that it saw for another album.
-- Every call has a time limit. Valence refuses an answer that is too large, too deeply nested, compressed, or has a DOCTYPE. A scan stops at 256 players.
+- Every call has a time limit. Valence refuses an answer that is too large, too deeply nested, compressed, or has a DOCTYPE. A scan stops at 256 players. A name or a title from a player is cut at 500 characters.
 
 ## What Valence stores
 

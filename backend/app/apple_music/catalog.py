@@ -22,6 +22,7 @@ from urllib.parse import parse_qs, urlparse
 
 from app.apple_music.album_link import fill, template_from
 from app.bluos.client import BluOSClient, PlayerError, is_https_link, is_play_path
+from app.bluos.xml import short_text
 from app.config.models import SourceRef
 from app.endpoints import Endpoint
 from app.state import StateStore
@@ -333,7 +334,7 @@ def source_from_item(item: ET.Element, section: Section) -> Source | None:
     so it is left out.
     """
     play_path = player_path(item.attrib.get("playURL", ""))
-    name = (item.attrib.get("text") or "").strip()
+    name = short_text(item.get("text"))
     if not play_path or not name:
         return None
     # An album scene replaces the queue. The row link does not. Play now does.
@@ -347,7 +348,7 @@ def source_from_item(item: ET.Element, section: Section) -> Source | None:
         kind=section.kind,
         id=source_id,
         name=name,
-        subtitle=(item.attrib.get("text2") or "").strip(),
+        subtitle=short_text(item.get("text2")),
         category=section.category,
         play_path=play_path,
         # Album shuffle is a call after Play now. The shuffle item does not clear the queue.
