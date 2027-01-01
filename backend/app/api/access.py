@@ -7,7 +7,8 @@
 
 A client must be in the allowed networks. Behind a reverse proxy the client is the
 address in X-Forwarded-For, and that header counts only from a trusted proxy. So a
-client from outside is refused even when the proxy's own allow list is wrong.
+client from outside is refused even when the proxy's own allow list is wrong. A proxy
+that is not listed is refused, because its own address says nothing about its clients.
 
 A browser on the home network can reach Valence, so a web page that someone
 opens at home could use that browser to play a scene. Two checks stop it:
@@ -43,12 +44,17 @@ DENIED_MESSAGE = "Valence only answers on your home network."
 HOST_MESSAGE = (
     "Valence does not know this address. Add its name to VALENCE_ALLOWED_HOSTS and restart."
 )
+PROXY_MESSAGE = (
+    "Valence does not know this reverse proxy. "
+    "Add its address to VALENCE_TRUSTED_PROXIES and restart."
+)
 CROSS_SITE_MESSAGE = "Valence ignored this request because it came from another website."
 _REQUEST_ID_HEADER = b"x-request-id"
 OPEN_PATHS = frozenset({"/v1/healthz", "/v1/readyz"})
 # Nobody can register a name with these endings, so they never belong to a website.
 _HOME_SUFFIXES = (".local", ".localhost", ".home.arpa", ".internal", ".lan")
 _DEFAULT_PORTS = {"http": 80, "https": 443}
+_CLIENT_HEADER = b"x-forwarded-for"
 # A proxy that sends one of these saw a client, so it must also say which.
 _OTHER_PROXY_HEADERS = (b"forwarded", b"x-real-ip", b"x-forwarded-proto", b"x-forwarded-host")
 UNKNOWN_CLIENT = "unknown"
@@ -138,6 +144,8 @@ class AccessMiddleware:
             return None
         if not is_allowed(client, self.allowed):
             return "access_denied", DENIED_MESSAGE
+        if is_unlisted_proxy(scope, self.trusted_proxies):
+            return "proxy_denied", PROXY_MESSAGE
         if not is_known_host(_header(scope, b"host"), self.allowed_hosts):
             return "host_denied", HOST_MESSAGE
         if _is_cross_site(scope):
@@ -167,16 +175,29 @@ def client_address(scope: Scope, trusted_proxies: list[IPv4Network]) -> str:
     A proxy adds the address it saw at the end, so only the last entry of the last header
     is its own. The ones before it can come from the client.
     """
-    peer = str((scope.get("client") or ("", 0))[0])
+    peer = _peer(scope)
     if not _in_networks(peer, trusted_proxies):
         return peer
-    forwarded = [value for name, value in scope.get("headers", []) if name == b"x-forwarded-for"]
+    forwarded = [value for name, value in scope.get("headers", []) if name == _CLIENT_HEADER]
     if forwarded:
         return cast(bytes, forwarded[-1]).decode("latin-1").split(",")[-1].strip()
     if any(_header(scope, name) for name in _OTHER_PROXY_HEADERS):
         logger.warning("proxy_sent_no_client", extra={"client": peer})
         return UNKNOWN_CLIENT
     return peer
+
+
+def is_unlisted_proxy(scope: Scope, trusted_proxies: list[IPv4Network]) -> bool:
+    """True when a peer passes a request on and is no trusted proxy. Phones and browsers do
+    not send these headers."""
+    return not _in_networks(_peer(scope), trusted_proxies) and any(
+        name == _CLIENT_HEADER or name in _OTHER_PROXY_HEADERS
+        for name, _value in scope.get("headers", [])
+    )
+
+
+def _peer(scope: Scope) -> str:
+    return str((scope.get("client") or ("", 0))[0])
 
 
 def _header(scope: Scope, name: bytes) -> str:

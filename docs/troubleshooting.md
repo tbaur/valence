@@ -28,6 +28,7 @@ While no player answers, Valence looks again every 30 seconds.
 | The browser can't connect | By default, Valence only listens on its own computer. Set `VALENCE_HOST`. See [Who can reach it](server.md#who-can-reach-it). |
 | `Valence only answers on your home network.` | Add your device's network to `VALENCE_ALLOWED_NETWORKS`. If you use a reverse proxy, check that it sends `X-Forwarded-For`. |
 | `Valence does not know this address.` | Add the name in the address bar to `VALENCE_ALLOWED_HOSTS`, and restart Valence. |
+| `Valence does not know this reverse proxy.` | Add the address of the computer that the proxy runs on to `VALENCE_TRUSTED_PROXIES`, and restart Valence. |
 | `The web UI is not built.` | Run `make build`, then reload the page. |
 | `Valence was updated. Reload this page.` | The page was open during an upgrade. Reload it. |
 

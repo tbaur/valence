@@ -16,7 +16,7 @@ When a tap works, Valence answers `204` with an empty body. It sends that answer
 
 | Status | When a tap fails |
 |---|---|
-| `403` | The client's address, the host name, or the website isn't allowed |
+| `403` | The client's address, the reverse proxy, the host name, or the website isn't allowed |
 | `404` | The id, the source, or the group doesn't exist |
 | `405` | The request wasn't a POST |
 | `409` | Another tap is using one of these rooms, or a room is in a fixed group |

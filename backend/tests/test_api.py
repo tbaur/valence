@@ -21,6 +21,8 @@ from starlette.types import Receive, Scope, Send
 from app import main as main_module
 from app.api.access import (
     CROSS_SITE_MESSAGE,
+    DENIED_MESSAGE,
+    PROXY_MESSAGE,
     AccessMiddleware,
     client_address,
     is_allowed,
@@ -462,6 +464,21 @@ async def test_the_app_uses_the_address_that_the_proxy_saw(app: FastAPI) -> None
             for client, status in (("203.0.113.50", 403), (LAN_CLIENT, 200)):
                 answer = await c.get("/v1/rooms", headers={"x-forwarded-for": client})
                 assert answer.status_code == status
+
+
+async def test_a_proxy_that_is_not_listed_is_refused(app: FastAPI, house: FakeHouse) -> None:
+    """It has an address at home, so a client from anywhere would look like a device at home."""
+    names = ("x-forwarded-for", "forwarded", "x-real-ip", "x-forwarded-proto", "x-forwarded-host")
+    async with app.router.lifespan_context(app):
+        for peer, message in ((LAN_CLIENT, PROXY_MESSAGE), ("203.0.113.50", DENIED_MESSAGE)):
+            transport = httpx.ASGITransport(app=app, client=(peer, 50000))
+            async with httpx.AsyncClient(transport=transport, base_url="http://valence.test") as c:
+                for name in names:
+                    sent = {name: LAN_CLIENT}
+                    answer = await c.post(f"/v1/play/{SCENE_A}", headers=sent)
+                    assert (answer.status_code, answer.text) == (403, message), name
+                    assert (await c.get("/v1/healthz", headers=sent)).status_code == 200
+    assert house.commands("/Add", "/Load", "/Play", "/AddSlave") == []
 
 
 async def test_every_answer_has_the_security_headers(api: httpx.AsyncClient) -> None:

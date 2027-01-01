@@ -111,7 +111,7 @@ VALENCE_ALLOWED_HOSTS=valence.example.com
 ```
 
 - **Send `X-Forwarded-For`.** Valence checks that address against `VALENCE_ALLOWED_NETWORKS`. If the proxy sends no forwarding headers at all, every request seems to come from the proxy, and Valence allows it. If it sends other forwarding headers but not `X-Forwarded-For`, Valence refuses the request.
-- **If the proxy runs on another machine,** put its address in `VALENCE_TRUSTED_PROXIES`, and set `VALENCE_HOST` so that the proxy can reach Valence. Your value replaces the default `127.0.0.1`, so list both if you need both.
+- **If the proxy runs on another machine,** put its address in `VALENCE_TRUSTED_PROXIES`, and set `VALENCE_HOST` so that the proxy can reach Valence. Your value replaces the default `127.0.0.1`, so list both if you need both. If the proxy sends forwarding headers and isn't in the list, Valence answers 403 and says so.
 - **Keep the read timeout longer than a tap.** A tap can take 20 seconds to read Apple Music, and then up to `VALENCE_RUN_DEADLINE_SECONDS`.
 - **Listen on IPv4 only.** Valence doesn't accept IPv6 clients, so don't add an IPv6 `listen` line.
 

@@ -12,7 +12,7 @@ BluOS players have no password, so anyone on your network can already play, stop
 
 - By default, Valence only listens on the computer that it runs on. `VALENCE_HOST` changes that.
 - It only answers that computer and the networks in `VALENCE_ALLOWED_NETWORKS`.
-- Behind a reverse proxy, it checks the address that the proxy sends in `X-Forwarded-For`. It only uses that header if the proxy is in `VALENCE_TRUSTED_PROXIES`. If a trusted proxy sends other forwarding headers without this one, Valence refuses the request.
+- Behind a reverse proxy, it checks the address that the proxy sends in `X-Forwarded-For`. It only uses that header if the proxy is in `VALENCE_TRUSTED_PROXIES`. If a trusted proxy sends other forwarding headers without this one, Valence refuses the request. It also refuses every request with forwarding headers from a proxy that isn't in that list.
 - The health checks, `/v1/healthz` and `/v1/readyz`, answer any address. They only return the version and whether a player is known.
 
 There is no sign-in. Anyone on an allowed network can play music and read the room names, their addresses, and the last 25 taps. **Don't open Valence to the internet.**
