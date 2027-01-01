@@ -166,11 +166,7 @@ class RoomDirectory:
         return task
 
     async def _scan(self) -> None:
-        announced = await asyncio.to_thread(self._scanner, self._scan_timeout)
-        # Known players are asked too, because an announcement can get lost. They come first,
-        # so they are not the ones that the limit leaves out.
-        known = self._known()
-        found = sorted(known.union(announced), key=lambda ep: (ep not in known, ep))
+        found = self._in_order(await asyncio.to_thread(self._scanner, self._scan_timeout))
         if len(found) > _MAX_PLAYERS:
             logger.warning("scan_too_many_players", extra={"skipped": len(found) - _MAX_PLAYERS})
         gate = asyncio.Semaphore(_MAX_PARALLEL_READS)
@@ -183,6 +179,24 @@ class RoomDirectory:
         self._scanned_at = time.monotonic()
         self.scans += 1
         logger.info("scan_done", extra={"rooms": len(seen)})
+
+    def _in_order(self, announced: Collection[Endpoint]) -> list[Endpoint]:
+        """The players to ask, the ones that matter most first, because of the limit.
+
+        Known players are asked too, because an announcement can get lost. Each room in the
+        config comes early, at the one address that a tap would use. Other players that the
+        last scan missed come after the new ones. So what is left of a device that announced
+        made-up players does not hide a room that has a new address.
+        """
+        rooms = {self.endpoint_for(name) for name in self._configured or ()}
+        configured = {endpoint for endpoint in rooms if endpoint is not None}
+        present: set[Endpoint] = set()
+        missing: set[Endpoint] = set()
+        for room in self._store.rooms():
+            if room.endpoint is not None:
+                (missing if room.missing else present).add(room.endpoint)
+        ranks = (self._fixed, configured, present, announced, missing)
+        return list(dict.fromkeys(endpoint for rank in ranks for endpoint in sorted(rank)))
 
     async def _identify(self, endpoint: Endpoint, gate: asyncio.Semaphore) -> SyncStatus | None:
         async with gate:
@@ -228,7 +242,8 @@ def _merge(
     now: datetime,
 ) -> list[RoomRecord]:
     """Seen players are current. A known player that was not seen is kept and marked missing,
-    until it has been gone long enough to forget."""
+    until it has been gone long enough to forget, or until newer ones fill the list. A room
+    in the config is always kept."""
     current = {
         str(status.endpoint): RoomRecord(
             name=status.name,
@@ -240,15 +255,23 @@ def _merge(
         for status in seen
     }
     seen_names = {record.name for record in current.values()}
+    others: list[RoomRecord] = []
     for record in previous:
         key = f"{record.ip}:{record.port}"
         if key in current or record.name in seen_names:
             continue
-        is_configured = configured is None or record.name in configured
-        if not is_configured and _is_long_gone(record, now):
+        gone = record.model_copy(update={"missing": True})
+        if configured is None or record.name in configured:
+            current[key] = gone
+        else:
+            others.append(gone)
+    others.sort(key=lambda record: record.last_seen, reverse=True)
+    space = max(0, _MAX_PLAYERS - len(current))
+    for index, record in enumerate(others):
+        if index >= space or _is_long_gone(record, now):
             logger.info("room_forgotten", extra={"room": record.name})
-            continue
-        current[key] = record.model_copy(update={"missing": True})
+        else:
+            current[f"{record.ip}:{record.port}"] = record
     return list(current.values())
 
 

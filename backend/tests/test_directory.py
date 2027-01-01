@@ -15,6 +15,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from app.bluos.client import PlayerError
+from app.bluos.models import SyncStatus
 from app.discovery import directory as directory_module
 from app.discovery.directory import RoomDirectory, scan_network
 from app.endpoints import Endpoint
@@ -86,6 +87,88 @@ async def test_an_address_flood_leaves_the_known_players(
     rooms = await engine.directory.scan()
     assert not any(room.missing for room in rooms) and len(rooms) == 6
     assert "scan_too_many_players" in caplog.messages
+
+
+def made_up_players(first_port: int) -> dict[Endpoint, str]:
+    """As many as a scan asks. One device can announce them all, on ports of its own."""
+    ports = range(first_port, first_port + directory_module._MAX_PLAYERS)
+    return {Endpoint("10.0.0.5", port): f"Made Up {port}" for port in ports}
+
+
+def only_these_answer(
+    engine: Engine, there: dict[Endpoint, str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def sync_status(endpoint: Endpoint) -> SyncStatus:
+        if endpoint not in there:
+            raise PlayerError(endpoint, "/SyncStatus", "timeout")
+        return SyncStatus(endpoint, there[endpoint], "", None)
+
+    monkeypatch.setattr(engine.client, "sync_status", sync_status)
+    monkeypatch.setattr(engine.directory, "_scanner", lambda _timeout: sorted(there))
+
+
+async def test_made_up_players_that_are_gone_do_not_hide_a_room(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    there = made_up_players(12000)
+    only_these_answer(engine, there, monkeypatch)
+    await engine.directory.scan()
+    there.clear()
+    # The room comes back at another address, such as after the router restarted.
+    moved = Endpoint("192.168.1.250")
+    there[moved] = "Zone One"
+    # The first scan may only find out that the made-up ones are gone.
+    await engine.directory.scan()
+    await engine.directory.scan()
+    assert engine.directory.endpoint_for("Zone One") == moved
+    assert not engine.directory.is_missing("Zone One")
+
+
+async def test_a_room_that_comes_back_is_asked_during_a_flood(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    home = engine.directory.endpoint_for("Zone Four")
+    assert home is not None
+    there: dict[Endpoint, str] = {}
+    only_these_answer(engine, there, monkeypatch)
+    await engine.directory.scan()
+    assert engine.directory.is_missing("Zone Four")
+    there.update(made_up_players(12000))
+    there[home] = "Zone Four"
+    await engine.directory.scan()
+    assert not engine.directory.is_missing("Zone Four")
+
+
+async def test_made_up_players_do_not_pile_up(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    there: dict[Endpoint, str] = {}
+    only_these_answer(engine, there, monkeypatch)
+    for burst in range(4):
+        there.clear()
+        there.update(made_up_players(12000 + 1000 * burst))
+        # The second scan asks the new ones, once the old ones are known to be gone.
+        await engine.directory.scan()
+        await engine.directory.scan()
+    names = [room.name for room in engine.directory.rooms()]
+    configured = engine.config.room_names()
+    assert configured <= set(names)
+    assert len(names) <= directory_module._MAX_PLAYERS + len(configured)
+
+
+async def test_a_player_from_the_settings_is_asked_when_the_list_is_full(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    far = Endpoint("192.168.1.250")
+    there = made_up_players(12000)
+    engine.store.replace_rooms(
+        [RoomRecord(name=name, ip=ep.ip, port=ep.port) for ep, name in there.items()]
+    )
+    there[far] = "Zone Six"
+    only_these_answer(engine, there, monkeypatch)
+    directory = RoomDirectory(engine.client, engine.store, lambda _timeout: [], 0.1, [far], [])
+    await directory.scan()
+    assert directory.endpoint_for("Zone Six") == far
 
 
 async def test_calls_go_to_the_address_that_answered(
