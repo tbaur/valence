@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.0.6](https://github.com/tbaur/valence/compare/v2.0.5...v2.0.6) (2027-01-01)
+
+
+### Bug Fixes
+
+* cut names from players that are too long to be real ([3165ffb](https://github.com/tbaur/valence/commit/3165ffbd87bb48a79ccc4d40b85755ab7b1f3af9))
+* find a room again after a device announced made-up players ([3165ffb](https://github.com/tbaur/valence/commit/3165ffbd87bb48a79ccc4d40b85755ab7b1f3af9))
+* keep a long error from a device from freezing Valence ([#24](https://github.com/tbaur/valence/issues/24)) ([3165ffb](https://github.com/tbaur/valence/commit/3165ffbd87bb48a79ccc4d40b85755ab7b1f3af9))
+* refuse a reverse proxy that is not in VALENCE_TRUSTED_PROXIES ([3165ffb](https://github.com/tbaur/valence/commit/3165ffbd87bb48a79ccc4d40b85755ab7b1f3af9))
+
 ## [2.0.5](https://github.com/tbaur/valence/compare/v2.0.4...v2.0.5) (2026-12-30)
 
 
